@@ -1,11 +1,15 @@
 {
-  "name": "my-app",
+  "name": "hugo-studio",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "acdev dev",
     "build": "acdev build",
-    "check": "acdev check"
+    "check": "acdev check",
+    "test": "acdev test",
+    "tools:fetch": "node scripts/fetch-tools.mjs",
+    "prebuild": "node scripts/fetch-tools.mjs --if-missing",
+    "prestart": "node scripts/fetch-tools.mjs --if-missing"
   },
   "devDependencies": {
     "@acde/api": "file:./.acde-sdk"

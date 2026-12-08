@@ -1,27 +1,134 @@
 {
   "$schema": "./acde.config.schema.json",
-  // A window app: a plain web page (index.html), with an optional backend in server.ts. System features come from
-  // acde:* modules (import { fs } from 'acde:fs'), granted by capabilities. For editor types write
-  // /// <reference types="@acde/api/app" /> (the app modules; shell modules are only for desktops and their own apps).
   "type": "app",
-  "id": "my-app",
-  "label": "My App",
-  // icon: a freedesktop icon name (application-x-executable, accessories-calculator …) or an .svg / .png in the project (like "icon.svg"),
-  // copied into the package at build time.
-  "icon": "application-x-executable",
+  "id": "hugo-studio",
+  "label": "Hugo Studio",
+  "icon": "editor",
   "entry": "index.html",
-  // capabilities: the system features the app uses. "fs": true gives the app's private folder and the folders the user
-  // picks for it; name public places in fs.roots, and declaring one is what gives the app access to it:
-  // "fs": { "roots": ["documents"] }
-  // (desktop, documents, downloads, music, pictures, videos).
+  "size": [1440, 900],
   "capabilities": {},
-  // optional: capabilities the app can run without; they are not imported statically but taken with
-  // await import('acde:<name>'), which rejects where the platform lacks them.
-  "optional": [],
-  // services: desktop services the app uses (import 'acde:<name>'); not the name of a system module.
-  "services": [],
-  // requests: the private requests the app accepts (another app calls open('my-app', { kind: '<name>' }));
-  // schemes: the URL schemes whose links it opens (lower case, without the colon).
-  "requests": [],
-  "schemes": []
+  "backend": {
+    "entry": "server.ts",
+    "files": ["vendor/hugo", "vendor/themes"]
+  },
+  "actions": [
+    {
+      "name": "create_site",
+      "description": "Create a new Hugo site in the app workspace with a bundled theme. Returns the site path and theme.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Site name, 1-48 characters; also used for the folder name (slugified)."
+          },
+          "theme": {
+            "type": "string",
+            "description": "Bundled theme id: ananke, papermod or terminal.",
+            "enum": ["ananke", "papermod", "terminal"]
+          }
+        },
+        "required": ["name", "theme"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "site": { "type": "string" },
+          "path": { "type": "string" },
+          "theme": { "type": "string" }
+        },
+        "required": ["site", "path", "theme"]
+      }
+    },
+    {
+      "name": "create_post",
+      "description": "Create a Markdown post in a site. Writes content/<path>.md with title, date and draft front matter. Returns the file path.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "site": { "type": "string", "description": "Site id (folder name) returned by create_site or the status action." },
+          "title": { "type": "string", "description": "Post title." },
+          "content": { "type": "string", "description": "Markdown body of the post." },
+          "path": {
+            "type": "string",
+            "description": "Optional path inside content/, without .md, e.g. posts/hello-world. Defaults to posts/<slug of title>."
+          }
+        },
+        "required": ["site", "title", "content"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "site": { "type": "string" },
+          "file": { "type": "string" },
+          "title": { "type": "string" }
+        },
+        "required": ["site", "file", "title"]
+      }
+    },
+    {
+      "name": "build_site",
+      "description": "Run the bundled Hugo binary to build a site into public/. Returns the output directory, file count and duration in milliseconds.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "site": { "type": "string", "description": "Site id (folder name)." }
+        },
+        "required": ["site"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "site": { "type": "string" },
+          "outputDir": { "type": "string" },
+          "files": { "type": "number" },
+          "bytes": { "type": "number" },
+          "durationMs": { "type": "number" }
+        },
+        "required": ["site", "outputDir", "files", "durationMs"]
+      }
+    },
+    {
+      "name": "get_site_status",
+      "description": "Read a site's status: number of posts, last build time and result, and whether the live preview server is running.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "site": { "type": "string", "description": "Site id (folder name)." }
+        },
+        "required": ["site"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "site": { "type": "string" },
+          "title": { "type": "string" },
+          "theme": { "type": "string" },
+          "posts": { "type": "number" },
+          "lastBuild": {
+            "type": ["object", "null"],
+            "properties": {
+              "at": { "type": "string" },
+              "files": { "type": "number" },
+              "durationMs": { "type": "number" },
+              "ok": { "type": "boolean" }
+            }
+          },
+          "preview": {
+            "type": "object",
+            "properties": {
+              "running": { "type": "boolean" },
+              "port": { "type": ["number", "null"] }
+            },
+            "required": ["running"]
+          }
+        },
+        "required": ["site", "posts", "preview"]
+      }
+    }
+  ]
 }

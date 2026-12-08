@@ -1,22 +1,116 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="color-scheme" content="light dark" />
-    <title>My App</title>
-    <style>
-      :root { color-scheme: light dark }
-      body { margin: 0; padding: 32px; font: 15px/1.5 system-ui, sans-serif; color: #1f1d26; background: #f6f5fa }
-      h1 { margin: 0 0 8px; font-size: 22px }
-      @media (prefers-color-scheme: dark) {
-        body { color: #e8e6f0; background: #1f1d26 }
-      }
-    </style>
+    <meta name="color-scheme" content="light" />
+    <title>Hugo Studio</title>
+    <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
-    <h1>My App</h1>
-    <p data-i18n="intro"></p>
-    <p id="status"></p>
+    <div id="app" class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">H</span>
+          <div>
+            <h1>Hugo Studio</h1>
+            <p class="brand-sub" id="runtime-info">正在连接本地 Hugo 运行时…</p>
+          </div>
+        </div>
+        <div class="sidebar-heading">
+          <h2>站点</h2>
+          <button id="new-site-button" class="button primary small" type="button" aria-label="新建站点">新建站点</button>
+        </div>
+        <ul id="site-list" class="site-list" aria-label="站点列表"></ul>
+        <p id="site-list-empty" class="empty-note">还没有站点。点击「新建站点」，选择一个内置主题开始。</p>
+      </aside>
+      <main class="main">
+        <section id="welcome" class="welcome">
+          <h2>用 Hugo 写作与发布</h2>
+          <p>创建站点、编辑 Markdown、实时预览并构建静态文件。Hugo 二进制与三套主题随应用内置，离线可用。</p>
+          <button id="welcome-new-site" class="button primary" type="button">新建第一个站点</button>
+        </section>
+        <section id="workspace" class="workspace" hidden>
+          <header class="site-header">
+            <div>
+              <h2 id="site-title">站点</h2>
+              <p id="site-meta" class="site-meta"></p>
+            </div>
+            <div class="site-actions">
+              <button id="new-post-button" class="button primary" type="button">新建文章</button>
+              <button id="build-button" class="button" type="button">构建站点</button>
+              <button id="export-button" class="button" type="button">导出 ZIP</button>
+            </div>
+          </header>
+          <p id="global-status" class="status" role="status" aria-live="polite"></p>
+          <div class="workspace-grid">
+            <section class="panel editor-panel" aria-label="文章编辑器">
+              <div class="panel-heading">
+                <h3>文章</h3>
+                <span id="save-state" class="hint"></span>
+              </div>
+              <ul id="post-list" class="post-list" aria-label="文章列表"></ul>
+              <div class="editor-fields">
+                <label for="post-title">标题</label>
+                <input id="post-title" type="text" autocomplete="off" />
+                <label for="post-path">路径</label>
+                <input id="post-path" type="text" autocomplete="off" spellcheck="false" />
+                <label for="post-content">Markdown 正文</label>
+                <textarea id="post-content" rows="16" spellcheck="false"></textarea>
+              </div>
+              <div class="editor-actions">
+                <button id="save-post-button" class="button primary" type="button">保存文章</button>
+                <span id="editor-status" class="hint" role="status" aria-live="polite"></span>
+              </div>
+            </section>
+            <section class="panel preview-panel" aria-label="预览">
+              <div class="panel-heading">
+                <h3>预览</h3>
+                <div class="viewport-switch" role="group" aria-label="预览视口宽度">
+                  <button type="button" data-viewport="desktop" aria-pressed="true">桌面</button>
+                  <button type="button" data-viewport="tablet" aria-pressed="false">平板</button>
+                  <button type="button" data-viewport="phone" aria-pressed="false">手机</button>
+                </div>
+              </div>
+              <p id="preview-status" class="hint" role="status" aria-live="polite">预览未启动</p>
+              <div id="preview-frame-wrap" class="preview-frame-wrap" data-viewport="desktop">
+                <iframe id="preview-frame" title="站点实时预览" src="about:blank"></iframe>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+    <dialog id="new-site-dialog" aria-labelledby="new-site-title">
+      <form method="dialog" id="new-site-form">
+        <h2 id="new-site-title">新建站点</h2>
+        <p class="dialog-intro">站点会创建在应用工作区中，Hugo 与主题已经内置。</p>
+        <label for="site-name">站点名称</label>
+        <input id="site-name" name="siteName" type="text" required autocomplete="off" placeholder="例如：我的博客" />
+        <fieldset class="theme-picker">
+          <legend>选择主题</legend>
+          <div id="theme-options" class="theme-options"></div>
+        </fieldset>
+        <p id="new-site-error" class="error" role="alert"></p>
+        <div class="dialog-actions">
+          <button value="cancel" class="button" type="submit" formnovalidate>取消</button>
+          <button id="create-site-submit" value="create" class="button primary" type="submit">创建站点</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="new-post-dialog" aria-labelledby="new-post-title">
+      <form method="dialog" id="new-post-form">
+        <h2 id="new-post-title">新建文章</h2>
+        <label for="new-post-title-input">文章标题</label>
+        <input id="new-post-title-input" name="postTitle" type="text" required autocomplete="off" placeholder="例如：第一篇文章" />
+        <label for="new-post-path-input">路径（可选）</label>
+        <input id="new-post-path-input" name="postPath" type="text" autocomplete="off" placeholder="posts/hello-world" spellcheck="false" />
+        <p id="new-post-error" class="error" role="alert"></p>
+        <div class="dialog-actions">
+          <button value="cancel" class="button" type="submit" formnovalidate>取消</button>
+          <button value="create" class="button primary" type="submit">创建并编辑</button>
+        </div>
+      </form>
+    </dialog>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

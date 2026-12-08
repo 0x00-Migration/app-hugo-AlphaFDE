@@ -3,7 +3,7 @@
   "type": "app",
   "id": "hugo-studio",
   "label": "Hugo Studio",
-  "icon": "editor",
+  "icon": "accessories-text-editor",
   "entry": "index.html",
   "size": [1440, 900],
   "capabilities": {},
@@ -20,7 +20,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Site name, 1-48 characters; also used for the folder name (slugified)."
+            "description": "Site name, 1-60 characters; also used for the folder name (slugified)."
           },
           "theme": {
             "type": "string",

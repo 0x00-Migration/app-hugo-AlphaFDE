@@ -1,0 +1,5 @@
+Hugo 0.169.0 extended
+Source: https://github.com/gohugoio/hugo/releases/tag/v0.169.0
+
+d48dfd5adab308f941e83e48c5ba925747cf383395972278942cf526ad27cf38  hugo_extended_0.169.0_darwin-universal.pkg
+c41672a0725d307758a132bc94a962e59760eb33f9ba08c991b81f9881d6fa7d  hugo_extended_0.169.0_linux-amd64.tar.gz

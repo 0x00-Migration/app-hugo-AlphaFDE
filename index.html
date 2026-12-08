@@ -36,6 +36,15 @@
               <p id="site-meta" class="site-meta"></p>
             </div>
             <div class="site-actions">
+              <div class="theme-switch">
+                <label for="theme-select">主题</label>
+                <select id="theme-select" aria-label="站点主题">
+                  <option value="ananke">Ananke</option>
+                  <option value="papermod">PaperMod</option>
+                  <option value="terminal">Terminal</option>
+                </select>
+                <button id="switch-theme-button" class="button small" type="button">切换主题</button>
+              </div>
               <button id="new-post-button" class="button primary" type="button">新建文章</button>
               <button id="build-button" class="button" type="button">构建站点</button>
               <button id="export-button" class="button" type="button">导出 ZIP</button>
@@ -72,9 +81,41 @@
                 </div>
               </div>
               <p id="preview-status" class="hint" role="status" aria-live="polite">预览未启动</p>
-              <div id="preview-frame-wrap" class="preview-frame-wrap" data-viewport="desktop">
-                <iframe id="preview-frame" title="站点实时预览" src="about:blank"></iframe>
+              <div class="preview-scroll">
+                <div id="preview-frame-wrap" class="preview-frame-wrap" data-viewport="desktop">
+                  <iframe id="preview-frame" title="站点实时预览" src="about:blank"></iframe>
+                </div>
               </div>
+              <div class="preview-actions">
+                <button id="preview-restart-button" class="button small" type="button">重启预览</button>
+                <span class="hint">保存文章后预览会自动刷新</span>
+              </div>
+            </section>
+          </div>
+          <div class="lower-grid">
+            <section class="panel" aria-label="发布前检查">
+              <div class="panel-heading">
+                <h3>发布前检查</h3>
+                <button id="check-button" class="button small" type="button">运行检查</button>
+              </div>
+              <p id="check-summary" class="hint" role="status" aria-live="polite">检查缺失图片、空链接和 front matter 必填字段。</p>
+              <ul id="check-list" class="check-list" aria-label="检查问题列表"></ul>
+              <button id="fix-fields-button" class="button small" type="button" hidden>一键修复必填字段</button>
+            </section>
+            <section class="panel" aria-label="构建结果">
+              <div class="panel-heading">
+                <h3>构建与导出</h3>
+              </div>
+              <p id="build-summary" class="hint">还没有构建记录。</p>
+              <div class="build-actions">
+                <button id="open-output-button" class="button small" type="button" disabled>在应用中打开</button>
+                <button id="export-save-button" class="button small" type="button" disabled>保存 ZIP</button>
+              </div>
+              <p id="export-summary" class="hint" role="status" aria-live="polite"></p>
+              <details class="build-log">
+                <summary>构建日志</summary>
+                <pre id="build-log"></pre>
+              </details>
             </section>
           </div>
         </section>
@@ -110,6 +151,16 @@
           <button value="create" class="button primary" type="submit">创建并编辑</button>
         </div>
       </form>
+    </dialog>
+    <dialog id="output-dialog" aria-labelledby="output-dialog-title">
+      <h2 id="output-dialog-title">构建输出</h2>
+      <p id="output-dialog-meta" class="hint"></p>
+      <div class="output-frame-wrap">
+        <iframe id="output-frame" title="构建输出预览" src="about:blank"></iframe>
+      </div>
+      <div class="dialog-actions">
+        <button id="output-close-button" class="button" type="button">关闭</button>
+      </div>
     </dialog>
     <script type="module" src="./src/main.js"></script>
   </body>
